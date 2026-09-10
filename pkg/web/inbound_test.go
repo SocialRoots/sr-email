@@ -2,9 +2,6 @@ package web
 
 import (
 	"bytes"
-	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/hex"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -17,39 +14,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Test fixtures — constants shared across handler tests.
-const (
-	testAPIKey         = "test-mailgun-key-abc123"
-	testInternalToken  = "test-internal-token-xyz"
-	testTimestamp      = "1721234567"
-	testToken          = "abcdefghijabcdefghijabcdefghijabcdefghijab"
-	testRecipient      = "notekey123@mg.socialroots.org"
-	testSender         = "jane@example.com"
-	testFrom           = "Jane Smith <jane@example.com>"
-	testSubject        = "Re: Your note"
-	testStrippedText   = "Here is my reply"
-)
-
-// computeSignature generates the HMAC-SHA256 signature MailGun would send.
-func computeSignature(key, timestamp, token string) string {
-	mac := hmac.New(sha256.New, []byte(key))
-	mac.Write([]byte(timestamp + token))
-	return hex.EncodeToString(mac.Sum(nil))
-}
-
-// save and restore settings to isolate each test.
-func saveSettings() func() {
-	origKey := settings.MailgunAPIKey
-	origURL := settings.ResponsesServiceURL
-	origToken := settings.InternalToken
-	origStore := settings.EmailStoreDir
-	return func() {
-		settings.MailgunAPIKey = origKey
-		settings.ResponsesServiceURL = origURL
-		settings.InternalToken = origToken
-		settings.EmailStoreDir = origStore
-	}
-}
+// Tests for POST /api/email/inbound (Mailgun webhook surface).
 
 func TestHandleInbound_Valid(t *testing.T) {
 	restore := saveSettings()
@@ -181,7 +146,6 @@ func TestHandleInbound_MissingFormData(t *testing.T) {
 		t.Error("expected a file in inbox even with empty body")
 	}
 }
-
 
 func TestHandleInbound_MultipartFormData(t *testing.T) {
 	restore := saveSettings()

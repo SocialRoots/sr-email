@@ -1,11 +1,13 @@
 package web
 
 import (
+	"github.com/SocialRoots/sr-email/pkg/mailer"
 	"github.com/gin-gonic/gin"
 )
 
 type server struct {
-	env string
+	env        string
+	mailEngine *mailer.Engine
 }
 
 type ServerConfig struct {
@@ -21,6 +23,10 @@ func (s *server) GinEngine() *gin.Engine {
 
 	router.GET("/health_check", s.healthCheck)
 	router.POST("/api/email/inbound", s.handleInbound)
+	// Internal-only outbound: producers (e.g. RS-USERS /users/login)
+	// reach here via httpclient "email" service host + "/email/send".
+	// Gated by X-SR-Internal-Token; see handleSend.
+	router.POST("/email/send", s.handleSend)
 
 	return router
 }

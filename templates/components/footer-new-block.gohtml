@@ -1,0 +1,32 @@
+{{define "footer-new-block"}}
+    <table cellspacing="5" cellpadding="0" border="0">
+    {{if .IsSystem }}
+        <tr>
+            <td width="600" align="center" style="height:50px; font-size: 12px; font-style:italic;word-break: break-word;">Link not working? Try this: <a href="{{.Login}}">{{.Login}}</a></td>
+        </tr>
+    {{else}}
+        <tr>
+            <td><p style="font-size:16px; font-weight: 900">You can reply directly to this email to add your response.</p></td>
+        </tr>
+    {{end}}
+        <tr>
+            <td style="font-size:14px;" >
+                Please add <span style="font-weight: 900">notification@groups.socialroots.io</span> to your contacts!
+            </td>
+        </tr>
+        <tr></tr>
+        <tr>
+            <td style="font-size:12px;" >
+                Platform Link: <a href="https://socialroots.wicked.coop">https://socialroots.wicked.coop</a>
+            </td>
+        </tr>
+        <tr>
+            <td style="font-size:12px;" >
+                Website: <a href="https://www.socialroots.io">https://www.socialroots.io</a>
+            </td>
+        </tr>
+        <tr>
+            <td height="10"></td>
+        </tr>
+    </table>
+{{end}}

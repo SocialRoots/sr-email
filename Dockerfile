@@ -19,4 +19,11 @@ COPY --from=builder /go/bin/cron /go/bin/cron
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
+# Email templates + ESP config for the outbound engine (POST /email/send).
+# The engine resolves the template root from settings.TemplatesDir =
+# TEMPLATES_DIR; ship the tree so the runtime never depends on a mounted
+# volume for rendering.
+COPY templates/ /templates
+ENV TEMPLATES_DIR=/templates
+
 ENTRYPOINT ["/entrypoint.sh"]
