@@ -25,11 +25,13 @@ func TestProcessInbox_ForwardsAndArchives(t *testing.T) {
 
 	// Mock RS-RESPONSES.
 	var gotPayload json.RawMessage
+	var gotPath string
 	mux := http.NewServeMux()
-	mux.HandleFunc("/response/reply", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/responses/note/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-SR-Internal-Token") != "test-token" {
 			t.Errorf("missing internal token")
 		}
+		gotPath = r.URL.Path
 		json.NewDecoder(r.Body).Decode(&gotPayload)
 		w.WriteHeader(200)
 	})
@@ -52,21 +54,21 @@ func TestProcessInbox_ForwardsAndArchives(t *testing.T) {
 	}
 
 	// Check forwarded payload.
-	var rp replyPayload
-	if err := json.Unmarshal(gotPayload, &rp); err != nil {
+	if gotPath != "/responses/note/notekey123/reply" {
+		t.Errorf("path = %q, want /responses/note/notekey123/reply", gotPath)
+	}
+	var forwarded struct {
+		ReplyText string `json:"replyText"`
+		ReplyName string `json:"replyName"`
+	}
+	if err := json.Unmarshal(gotPayload, &forwarded); err != nil {
 		t.Fatalf("unmarshal forwarded payload: %v", err)
 	}
-	if rp.Link != "notekey123" {
-		t.Errorf("Link = %q, want notekey123", rp.Link)
+	if forwarded.ReplyText != "my reply" {
+		t.Errorf("replyText = %q, want 'my reply'", forwarded.ReplyText)
 	}
-	if rp.Reply != "my reply" {
-		t.Errorf("Reply = %q, want 'my reply'", rp.Reply)
-	}
-	if rp.ReplyName != "Jane Smith" {
-		t.Errorf("ReplyName = %q, want 'Jane Smith'", rp.ReplyName)
-	}
-	if rp.ReplyEmail != "jane@example.com" {
-		t.Errorf("ReplyEmail = %q, want jane@example.com", rp.ReplyEmail)
+	if forwarded.ReplyName != "Jane Smith" {
+		t.Errorf("replyName = %q, want 'Jane Smith'", forwarded.ReplyName)
 	}
 }
 
@@ -145,7 +147,7 @@ func TestProcessInbox_MultipleFiles(t *testing.T) {
 
 	var callCount int
 	mux := http.NewServeMux()
-	mux.HandleFunc("/response/reply", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/responses/note/", func(w http.ResponseWriter, r *http.Request) {
 		callCount++
 		w.WriteHeader(200)
 	})

@@ -7,6 +7,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -95,12 +96,16 @@ func forwardReply(rp replyPayload) error {
 		return fmt.Errorf("ROOTSHOOT_RESPONSES_SERVICE not set")
 	}
 
-	body, err := json.Marshal(rp)
+	// New OpenAPI surface: POST /responses/note/{noteKey}/reply
+	body, err := json.Marshal(map[string]string{
+		"replyText": rp.Reply,
+		"replyName": rp.ReplyName,
+	})
 	if err != nil {
 		return fmt.Errorf("marshal reply: %w", err)
 	}
 
-	url := settings.ResponsesServiceURL + "/response/reply"
+	url := settings.ResponsesServiceURL + "/responses/note/" + url.PathEscape(rp.Link) + "/reply"
 	req, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
 		return fmt.Errorf("create request: %w", err)

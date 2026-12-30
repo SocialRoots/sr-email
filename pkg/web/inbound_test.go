@@ -155,7 +155,7 @@ func TestHandleInbound_MultipartFormData(t *testing.T) {
 	settings.EmailStoreDir = t.TempDir()
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/response/reply", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/responses/note/", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
 	})
 	mock := httptest.NewServer(mux)
